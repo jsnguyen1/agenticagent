@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  background: #f0ebe2;
+}
+
+/* ── Avatar: bob when talking ── */
+@keyframes avatar-bob {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+.avatar-talking {
+  animation: avatar-bob 0.45s ease-in-out infinite;
+}
+
+/* ── Avatar: outer pulse ring ── */
+@keyframes speak-pulse {
+  0%   { transform: scale(1);   opacity: 0.45; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+.speak-ring {
+  animation: speak-pulse 0.75s ease-out infinite;
+}
+
+/* ── Voice equalizer bars ── */
+@keyframes voice-bar {
+  0%, 100% { height: 3px; }
+  50%       { height: 14px; }
+}
+.voice-bar {
+  width: 3px;
+  height: 3px;
+  border-radius: 2px;
+  animation: voice-bar 0.4s ease-in-out infinite;
+}
+
+/* ── Score pop when value changes ── */
+@keyframes score-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.35); }
+  70%  { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.score-pop {
+  animation: score-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}

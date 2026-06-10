@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
+import { rateLimit } from 'express-rate-limit'
 
 dotenv.config()
 
@@ -9,7 +10,18 @@ import { getArgumentStream, getJudgeScore, getAudienceReactions, getStrategyBrie
 
 const app = express()
 app.use(cors({ origin: '*' }))
-app.use(express.json())
+app.use(express.json({ limit: '20kb' }))
+
+// 20 rounds or verdicts per IP per 10 minutes
+const limiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' },
+})
+app.use('/round/stream', limiter)
+app.use('/verdict', limiter)
 
 app.get('/', (req, res) => {
   res.json({ message: 'AgenticAgent backend running' })
@@ -32,6 +44,13 @@ app.post('/round/stream', async (req, res) => {
 
   try {
     const { topic, character1, character2, history, coachNote1 = '', coachNote2 = '' } = req.body
+
+    if (!topic || typeof topic !== 'string' || topic.length > 300) {
+      send('error', { message: 'Invalid topic.' }); return res.end()
+    }
+    if (!character1?.name || !character2?.name) {
+      send('error', { message: 'Invalid characters.' }); return res.end()
+    }
 
     const history1 =
       history.length === 0
